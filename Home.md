@@ -1,1 +1,3 @@
-Welcome to the git-stack-expander wiki!
+# Git Stack Expander
+
+* [Usage Instructions](UsageInstructions)
