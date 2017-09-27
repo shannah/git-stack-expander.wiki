@@ -1,7 +1,7 @@
 = Git Stack Expander
 Usage instructions
 
-image::images/Screenshot.png[Git Stack Expander screenshot]
+image::images/Screenshot2.png[Git Stack Expander screenshot]
 
 == Step One: Set up workspace
 
@@ -37,7 +37,8 @@ This will open the git stack expander GUI, as shown below.
 
 image::images/ScreenshotBlank.png[]
 
-Paste the Git Commit Revision from which the stack trace was generated into the "Commit" field.  This revision can be from any project in your workspace.  It will automatically determine the corresponding commits for each project in the workspace based on the date of the revision.
+Paste your stack trace into the text box on the left.
+Select the tag/revision and branch for each relevant project using the select lists at the top of the UI to reflect the version of your code that produced the stack trace.  If you don't know the version for one of the projects, you can "link" it to another project for which you do know the version.  Then it will use the commit of the selected branch that corresponds to the other project's version (i.e. the state of that branch when the known project's commit was committed).
 
 TIP: If your stack trace contains a revision ID inline in the format "Codename One revisions: 1b2a6d1ab1c07380ed09a71dba2f6cbd2238f2ed", it will automatically use that as the commit revision.  (This tool was developed specifically to make it easier to decode crash reports from Codename One apps, and they all include this line - which is why this format is decoded).
 
@@ -163,4 +164,47 @@ java.lang.ArrayIndexOutOfBoundsException: -2
 
 Notice that each line of the stack trace now has the actual contents of that line printed below it.
 
-If we set "-A" to "10", and "-B" to "10", then we get even more information:
+== Understanding Revisions
+
+Each project in the workspace includes 2 drop-down menus:
+
+. Tag/revision selection (default blank)
+. Branch selection
+
+**Tag Selection**:
+
+Selecting a specific tag/revision for a project will ensure that stack traces will be expanded against that version of the project's code.
+
+image::images/revision-menu.png[Revision/tag menu]
+
+**Link To Project B**:
+
+In multi-project workspaces you'll also notice options like "Link to XXX", where XXX is the name of another project in the workspace.  These options are handy if you don't know the exact revision that one project used, but you know that it should use the version that corresponds to another project's version.
+
+E.g. https://www.codenameone.com[Codename One] crash reports will include a revision ID for the Codename One sources, but not necessarily for your app sources (unless you have embedded this in your log also).  In this case, could rely on that codename one revision, and select the "Link to CodenameOne" option in your app's tag/revision menu to use the version of your app that existed at the time that the CodenameOne commit was made.
+
+NOTE: If you use a "Link to XXX" option, then you must also select a branch for the project so that Git Stack Expander knows which branch to use.
+
+**Revision Selection By SHA**
+
+The tag/revision menu only lists tags by default.  If you want to use a specific commit (e.g. using a Git SHA), you should select "Other..." from the tag/revision menu.
+
+image::images/other.png[Other... menu]
+
+Then you will be prompted to paste the commit ID (SHA) into a field:
+
+image::images/other-dialog.png[Other dialog]
+
+NOTE: You can use both long and short SHA format for commit ID.
+
+**Embedding Revisions in Stack Trace**
+
+Since this tool was created primarily to help with https://www.codenameone.com[Codename One] bug reports, and such bug reports include the Codename One revision ID as part of the content, Git Stack Expander will automatically detect revision IDs that are embedded in that format.
+
+If the stack trace content includes text in the format:
+
+> Codename One revisions: 1b2a6d1ab1c07380ed09a71dba2f6cbd2238f2ed
+
+It will use this revision for the sources.  You don't have to specify which project the SHA is from, it will automatically find the project to which it belongs.
+
+NOTE: Currently the SHA revision needs to be a long format SHA (40 characters) to be detected inline.
